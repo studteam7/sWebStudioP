@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sWebStudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" onclick="navigateTo('app')" role="button" tabindex="0">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-text">sWebStudio</span>
+    </div>
+    <div class="topbar-right" id="topbarRight">
+      <span class="pill" id="userBadge" style="display:none;"></span>
+      <button class="btn btn-ghost" id="btnAdmin" style="display:none;" onclick="navigateTo('admin')">Admin</button>
+      <button class="btn btn-ghost" id="btnLogout" style="display:none;" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN -->
+    <section class="panel view" id="view-login">
+      <div class="panel-head">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Sign in</h1>
+        <p class="muted">Use your email (or <code>sudo</code> for admin) to continue.</p>
+      </div>
+      <form id="formLogin" class="form">
+        <label>Email or Username
+          <input type="text" id="loginIdentifier" placeholder="you@example.com or sudo" required />
+        </label>
+        <label>Password
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </label>
+        <div class="row between">
+          <a href="#" class="link" onclick="navigateTo('forgot'); return false;">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary" type="submit">Sign In</button>
+        <p class="muted small">No account? <a href="#" class="link" onclick="navigateTo('signup'); return false;">Create one</a></p>
+      </form>
+      <div class="notice" id="loginNotice"></div>
+    </section>
+
+    <!-- SIGNUP -->
+    <section class="panel view" id="view-signup" style="display:none;">
+      <div class="panel-head">
+        <p class="eyebrow">Get started</p>
+        <h1>Create account</h1>
+        <p class="muted">Email verification is required before login.</p>
+      </div>
+      <form id="formSignup" class="form">
+        <label>Full Name
+          <input type="text" id="suName" placeholder="Your full name" required />
+        </label>
+        <label>Email
+          <input type="email" id="suEmail" placeholder="you@example.com" required />
+        </label>
+        <label>Category
+          <select id="suCategory" required>
+            <option value="">Select category</option>
+            <option value="STUDENT">Student</option>
+            <option value="TEACHER_PROFESSOR">Teacher / Professor</option>
+            <option value="SPECIAL">Special</option>
+          </select>
+        </label>
+        <label>Password
+          <input type="password" id="suPassword" placeholder="Min 8 chars, letter + number" required />
+        </label>
+        <label>Confirm Password
+          <input type="password" id="suConfirm" placeholder="Repeat password" required />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="suTerms" required />
+          <span>I agree to the <a href="#" class="link" onclick="openContentModal('terms'); return false;">Terms & Conditions</a></span>
+        </label>
+        <button class="btn btn-primary" type="submit">Sign Up</button>
+        <p class="muted small">Already have an account? <a href="#" class="link" onclick="navigateTo('login'); return false;">Sign in</a></p>
+      </form>
+      <div class="notice" id="signupNotice"></div>
+    </section>
+
+    <!-- FORGOT -->
+    <section class="panel view" id="view-forgot" style="display:none;">
+      <div class="panel-head">
+        <p class="eyebrow">Account recovery</p>
+        <h1>Forgot password</h1>
+        <p class="muted">We’ll email you a reset link.</p>
+      </div>
+      <form id="formForgot" class="form">
+        <label>Email
+          <input type="email" id="fpEmail" placeholder="you@example.com" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Send reset link</button>
+        <p class="muted small"><a href="#" class="link" onclick="navigateTo('login'); return false;">Back to login</a></p>
+      </form>
+      <div class="notice" id="forgotNotice"></div>
+    </section>
+
+    <!-- RESET -->
+    <section class="panel view" id="view-reset" style="display:none;">
+      <div class="panel-head">
+        <p class="eyebrow">Account recovery</p>
+        <h1>Reset password</h1>
+        <p class="muted">Set a new password for your account.</p>
+      </div>
+      <form id="formReset" class="form">
+        <label>New Password
+          <input type="password" id="rpPassword" placeholder="Min 8 chars, letter + number" required />
+        </label>
+        <label>Confirm New Password
+          <input type="password" id="rpConfirm" placeholder="Repeat password" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Reset password</button>
+      </form>
+      <div class="notice" id="resetNotice"></div>
+    </section>
+
+    <!-- VERIFY EMAIL RESULT -->
+    <section class="panel view" id="view-verify" style="display:none;">
+      <div class="panel-head">
+        <p class="eyebrow">Email verification</p>
+        <h1 id="verifyTitle">Verifying...</h1>
+        <p class="muted" id="verifyMsg">Please wait.</p>
+      </div>
+      <button class="btn btn-primary" onclick="navigateTo('login')">Go to Login</button>
+    </section>
+
+    <!-- APP / COMPILER -->
+    <section class="view" id="view-app" style="display:none;">
+      <div class="app-toolbar">
+        <div>
+          <p class="eyebrow">Workspace</p>
+          <h2>HTML / CSS / JS Compiler</h2>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" onclick="clearEditors()">Clear</button>
+          <button class="btn btn-primary" onclick="runPreview()">Run ▶</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="editors">
+          <div class="editor-card">
+            <div class="editor-title">HTML</div>
+            <textarea id="edHtml" spellcheck="false" placeholder="<!-- Write HTML here -->"><h1>Hello sWebStudio</h1>
+<p>Edit HTML, CSS, JS and click Run.</p></textarea>
+          </div>
+          <div class="editor-card">
+            <div class="editor-title">CSS</div>
+            <textarea id="edCss" spellcheck="false" placeholder="/* Write CSS here */">body { font-family: sans-serif; padding: 16px; }
+h1 { color: #0f766e; }</textarea>
+          </div>
+          <div class="editor-card">
+            <div class="editor-title">JavaScript</div>
+            <textarea id="edJs" spellcheck="false" placeholder="// Write JS here"></textarea>
+          </div>
+        </div>
+        <div class="preview-wrap">
+          <div class="editor-title">Preview</div>
+          <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
+          <div class="console-wrap" id="consoleWrap" style="display:none;">
+            <div class="editor-title">Console</div>
+            <pre id="consoleOut" class="console-out"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin" style="display:none;">
+      <div class="app-toolbar">
+        <div>
+          <p class="eyebrow">Superuser</p>
+          <h2>Admin Dashboard</h2>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="panel compact">
+          <h3>Admin Email</h3>
+          <form id="formAdminEmail" class="form">
+            <label>Notification / Admin Email
+              <input type="email" id="adminEmailInput" placeholder="admin@example.com" required />
+            </label>
+            <button class="btn btn-primary" type="submit">Save Admin Email</button>
+          </form>
+          <div class="notice" id="adminEmailNotice"></div>
+        </div>
+
+        <div class="panel compact">
+          <h3>Site Content</h3>
+          <form id="formAdminContent" class="form">
+            <label>Disclaimers
+              <textarea id="acDisclaimer" rows="3"></textarea>
+            </label>
+            <label>Terms & Conditions
+              <textarea id="acTerms" rows="3"></textarea>
+            </label>
+            <label>Credits
+              <textarea id="acCredits" rows="3"></textarea>
+            </label>
+            <button class="btn btn-primary" type="submit">Save Content</button>
+          </form>
+          <div class="notice" id="adminContentNotice"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Category Privileges</h3>
+        <div class="row gap">
+          <label>Category
+            <select id="privCatSelect" onchange="loadCategoryPrivilegesIntoForm()">
+              <option value="STUDENT">Student</option>
+              <option value="TEACHER_PROFESSOR">Teacher / Professor</option>
+              <option value="SPECIAL">Special</option>
+            </select>
+          </label>
+        </div>
+        <form id="formCatPriv" class="form grid2" onsubmit="return false;">
+          <label>can_compile
+            <select id="cp_can_compile"><option value="true">true</option><option value="false">false</option></select>
+          </label>
+          <label>can_save_snippets
+            <select id="cp_can_save_snippets"><option value="true">true</option><option value="false">false</option></select>
+          </label>
+          <label>can_load_snippets
+            <select id="cp_can_load_snippets"><option value="true">true</option><option value="false">false</option></select>
+          </label>
+          <label>can_export
+            <select id="cp_can_export"><option value="true">true</option><option value="false">false</option></select>
+          </label>
+          <label>can_use_console
+            <select id="cp_can_use_console"><option value="true">true</option><option value="false">false</option></select>
+          </label>
+          <label>max_projects
+            <input type="number" id="cp_max_projects" min="0" />
+          </label>
+          <div class="grid2-span">
+            <button class="btn btn-primary" type="button" onclick="saveCategoryPrivileges()">Save Category Privileges</button>
+          </div>
+        </form>
+        <div class="notice" id="catPrivNotice"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Search Users (by name or email)</h3>
+        <div class="row gap">
+          <input type="text" id="userSearchQ" placeholder="Search name or email..." />
+          <button class="btn btn-ghost" type="button" onclick="searchUsers()">Search</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="usersTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="userEditPanel" style="display:none;">
+        <h3>Edit User</h3>
+        <p class="muted small" id="editUserLabel"></p>
+        <form id="formEditUser" class="form grid2" onsubmit="return false;">
+          <label>Category
+            <select id="euCategory">
+              <option value="STUDENT">Student</option>
+              <option value="TEACHER_PROFESSOR">Teacher / Professor</option>
+              <option value="SPECIAL">Special</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="euStatus">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="DISABLED">DISABLED</option>
+              <option value="PENDING_VERIFICATION">PENDING_VERIFICATION</option>
+            </select>
+          </label>
+          <label>Override can_compile (blank = no override)
+            <input type="text" id="eu_can_compile" placeholder="true/false or empty" />
+          </label>
+          <label>Override can_export (blank = no override)
+            <input type="text" id="eu_can_export" placeholder="true/false or empty" />
+          </label>
+          <label>Override can_use_console (blank = no override)
+            <input type="text" id="eu_can_use_console" placeholder="true/false or empty" />
+          </label>
+          <label>Override max_projects (blank = no override)
+            <input type="text" id="eu_max_projects" placeholder="number or empty" />
+          </label>
+          <div class="grid2-span">
+            <button class="btn btn-primary" type="button" onclick="saveUserEdits()">Save User Changes</button>
+          </div>
+        </form>
+        <div class="notice" id="editUserNotice"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>© <span id="yearSpan"></span> sWebStudio</span>
+      <span class="footer-links">
+        <a href="#" class="link" onclick="openContentModal('disclaimer'); return false;">Disclaimers</a>
+        <a href="#" class="link" onclick="openContentModal('terms'); return false;">Terms & Conditions</a>
+        <a href="#" class="link" onclick="openContentModal('credits'); return false;">Credits</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Content Modal -->
+  <div class="modal-backdrop" id="contentModal" style="display:none;" onclick="closeContentModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="contentModalTitle">Content</h3>
+        <button class="btn btn-ghost" onclick="hideContentModal()">Close</button>
+      </div>
+      <div class="modal-body" id="contentModalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
